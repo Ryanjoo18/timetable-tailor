@@ -108,37 +108,21 @@ A class group, such as Lecture 1 or Tutorial 02, may contain multiple meetings.
 
 The model imposes the following constraints:
 
-1. Select exactly $N$ courses:
-
-   ```math
-   \sum_{c\in\mathcal{C}}x_c=N.
-   ```
+1. Select exactly $N$ courses: $\sum_{c\in\mathcal{C}}x_c=N$.
 
 2. For every course $c$ that must be included, impose $x_c=1$.
 
-3. Choose exactly one class group per lesson type for each selected course:
-
-   ```math
-   \sum_{g\in G_{c,t}}y_{c,t,g}=x_c.
-   ```
+3. Choose exactly one class group per lesson type for each selected course: $\sum_{g\in G_{c,t}}y_{c,t,g}=x_c$.
 
 4. Prevent lesson clashes:
    Two meetings clash if they occur on the same weekday, share a teaching week, and have overlapping time intervals.
-   For every pair of conflicting class groups $a,b$, impose
 
-   ```math
-   y_a+y_b\leq 1,
-   ```
-
-   where $y_a$ and $y_b$ denote the corresponding class-group selection variables.
+   For every pair of conflicting class groups $a,b$, impose $y_a+y_b\leq 1$, where $y_a$ and $y_b$ denote the corresponding class-group selection variables.
+   
    For any class group $a$ containing internal clashes, impose $y_a=0$.
 
 5. Prevent examination clashes:
-   For courses $c,d$ with overlapping examinations, impose
-
-   ```math
-   x_c+x_d\leq 1.
-   ```
+   For courses $c,d$ with overlapping examinations, impose $x_c+x_d\leq 1$.
 
 We optimise in two passes.
 First, we solve
