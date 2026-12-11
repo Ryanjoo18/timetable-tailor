@@ -53,14 +53,16 @@ It uses constraints to narrow possible values, searches the remaining choices, a
 With an objective, it searches for better solutions and attempts to prove that no better solution exists.
 
 For example, consider the integer optimisation problem
-$$
+
+```math
 \begin{aligned}
 \text{maximise}\quad & 3x+2y\\
 \text{subject to}\quad & x+y\leq 4,\\
 & x\leq 2,\\
 & x,y\in\{0,1,2,3,4\}.
 \end{aligned}
-$$
+```
+
 Its optimal solution is $x=2$, $y=2$, giving an objective value of $10$.
 
 ```python
@@ -91,13 +93,14 @@ In this project, we formulate the timetable problem as a constraint optimisation
 
 Let $\mathcal{C}$ be the set of eligible courses: those available in the selected semester whose prerequisites are satisfied by the user.
 For each course $c\in\mathcal{C}$, define a Boolean variable
-$$
+
+```math
 x_c=
 \begin{cases}
 1 & \text{if course }c\text{ is selected},\\
 0 & \text{otherwise}.
 \end{cases}
-$$
+```
 
 For each course $c$, lesson type $t$, and available class group $g$, introduce a Boolean variable $y_{c,t,g}$ indicating whether that class group is selected.
 Let $G_{c,t}$ be the set of available class groups for lesson type $t$ in course $c$.
@@ -106,35 +109,41 @@ A class group, such as Lecture 1 or Tutorial 02, may contain multiple meetings.
 The model imposes the following constraints:
 
 1. Select exactly $N$ courses:
-   $$
+
+   ```math
    \sum_{c\in\mathcal{C}}x_c=N.
-   $$
+   ```
 
 2. For every course $c$ that must be included, impose $x_c=1$.
 
 3. Choose exactly one class group per lesson type for each selected course:
-   $$
+
+   ```math
    \sum_{g\in G_{c,t}}y_{c,t,g}=x_c.
-   $$
+   ```
 
 4. Prevent lesson clashes:
    Two meetings clash if they occur on the same weekday, share a teaching week, and have overlapping time intervals.
    For every pair of conflicting class groups $a,b$, impose
-   $$
+
+   ```math
    y_a+y_b\leq 1,
-   $$
+   ```
+
    where $y_a$ and $y_b$ denote the corresponding class-group selection variables.
    For any class group $a$ containing internal clashes, impose $y_a=0$.
 
 5. Prevent examination clashes:
    For courses $c,d$ with overlapping examinations, impose
-   $$
+
+   ```math
    x_c+x_d\leq 1.
-   $$
+   ```
 
 We optimise in two passes.
 First, we solve
-$$
+
+```math
 \begin{aligned}
 \text{maximise}\quad
 & P=\sum_{c\in\mathcal{C}}p_cx_c\\
@@ -155,16 +164,18 @@ $$
 & y_{c,t,g}\in\{0,1\}
 && \text{for every }c,t\text{ and }g\in G_{c,t}.
 \end{aligned}
-$$
+```
+
 Here, $p_c$ is the preference score assigned to course $c$, which is larger for courses ranked more highly by the user.
 Having found the optimal preference score $P^*$ in the first pass, we then minimise the total travel distance $D$:
-$$
+
+```math
 \begin{aligned}
 \text{minimise}\quad & D\\
 \text{subject to}\quad & P=P^*,\\
 & \text{all timetable constraints from the first pass}.
 \end{aligned}
-$$
+```
 
 After solving, the solver assigns each Boolean variable either $0$ or $1$, so we read these assignments to recover the selected courses and class groups.
 
