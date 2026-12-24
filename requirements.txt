@@ -2,3 +2,4 @@ streamlit
 streamlit-sortables
 requests
 ortools
+streamlit-local-storage

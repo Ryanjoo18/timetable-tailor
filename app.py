@@ -3,6 +3,7 @@ import hashlib
 import streamlit as st
 import streamlit_sortables
 import model
+from streamlit_local_storage import LocalStorage
 
 SORTABLE_STYLE = """
 .sortable-component {
@@ -131,7 +132,18 @@ def sync_picker(key: str, allowed: set[str]) -> None:
     previous = st.session_state.get(key)
     st.session_state[key] = [code for code in model.normalise_course_codes(previous) if code in allowed]
 
-def render_course_pickers(catalog: dict, year: str, semester: int) -> tuple[list, list, list]:
+def initialise_completed_courses(storage: LocalStorage) -> None:
+    """Restore completed courses from browser local storage."""
+    if "completed_course_picker" not in st.session_state:
+        saved = storage.getItem("completed_courses")
+        st.session_state["completed_course_picker"] = model.normalise_course_codes(saved)
+
+def save_completed_courses(storage: LocalStorage) -> None:
+    """Save completed courses to browser local storage."""
+    completed = st.session_state["completed_course_picker"]
+    storage.setItem("completed_courses", completed)
+
+def render_course_pickers(catalog: dict, year: str, semester: int, storage: LocalStorage) -> tuple[list, list, list]:
     """Render completed, candidate, and must-include course pickers.
 
     Args:
@@ -157,7 +169,9 @@ def render_course_pickers(catalog: dict, year: str, semester: int) -> tuple[list
             placeholder="Search course code or title...",
             key="completed_course_picker",
             label_visibility="collapsed",
-            wrap=True
+            wrap=True,
+            on_change=save_completed_courses,
+            args=(storage,)
         )
 
     with right:
@@ -323,6 +337,8 @@ def render_results(result: dict) -> None:
 def main() -> None:
     """Render the planner and handle input changes and generation requests."""
     configure_page()
+    storage = LocalStorage()
+    initialise_completed_courses(storage)
     year, semester = render_academic_settings()
     try:
         with st.spinner("Loading NUS course catalogue..."):
@@ -330,7 +346,7 @@ def main() -> None:
     except (model.DataSourceError, ValueError) as error:
         st.error(f"Unable to load the NUSMods course catalogue for {year}: {error}")
         return
-    completed, selected, required = render_course_pickers(catalog, year, semester)
+    completed, selected, required = render_course_pickers(catalog, year, semester, storage)
     candidates = rank_candidates(selected, catalog, scope=f"{year}:{semester}")
 
     # Collect the current selections and solver settings into one request.
