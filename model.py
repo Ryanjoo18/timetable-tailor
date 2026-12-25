@@ -190,7 +190,7 @@ class NUSModsClient:
         Raises:
             DataSourceError: Loading fails or the record has a different code.
         """
-        payload = self._get_json(f"{API_BASE_URL}/{academic_year}/courses/{code}.json", dict)
+        payload = self._get_json(f"{API_BASE_URL}/{academic_year}/modules/{code}.json", dict)
         if str(payload.get("moduleCode", "")).strip().upper() != code:
             raise DataSourceError(f"NUSMods returned an unexpected record for {code}.")
         return payload
